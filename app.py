@@ -42,6 +42,8 @@ def home():
 def formulario(sensor):
     logger.info("Rota /sensor/%s chamada com método: %s",sensor,request.method)
 
+
+
     ontologia = ontologias.get(sensor)
 
     if ontologia is None:
@@ -55,9 +57,18 @@ def formulario(sensor):
         try:
             respostas = collect_form_answers(campos,request.form)
 
+            # LOGS PARA DEPURAÇÃO
+            logger.info("Sensor: %s", sensor)
+            logger.info("Respostas: %s", respostas)
+            logger.info("Ontologia: %s", ontologia)
+
             prompt = build_prompt(sensor,ontologia,campos,respostas)
 
+            logger.info("Prompt completo:\n%s", prompt)
+
             codigo = generate_code(prompt)
+
+            logger.info("Código gerado pela LLM:\n%s", codigo)
 
             return render_template("resultado.html",codigo=codigo,ontologia=sensor)
 
